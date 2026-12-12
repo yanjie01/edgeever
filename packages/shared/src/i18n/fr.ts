@@ -3052,7 +3052,6 @@ export const fr = {
   pdfViewer: {
     loading: "Chargement du PDF…",
     unavailable: "Ce PDF ne peut pas être prévisualisé. Vous pouvez toujours le télécharger ou l'ouvrir en externe.",
-    imageDecodeWarning: "Certaines images intégrées n’ont pas pu être décodées (le texte reste lisible). Téléchargez le fichier ou ouvrez-le en externe.",
     previewTooLarge: "Aperçu désactivé au-delà de 50 Mio",
     fullscreenLabel: "Visionneuse PDF : {{filename}}",
     zoomIn: "Zoom avant",
@@ -3826,15 +3825,7 @@ export const fr = {
     cardForbidden: "Accès refusé à la note cible",
     cardOffline: "Hors ligne · vérification du lien impossible",
     cardRetry: "Réessayer la vérification",
-    cardRemove: "Supprimer la référence de note",
-    chooseSection: "Choisir une section",
-    searchSectionPlaceholder: "Filtrer les titres de cette note",
-    wholeNote: "Note entière (début)",
-    wholeNoteHint: "Ouvrir depuis le début",
-    loadingHeadings: "Chargement des titres...",
-    noHeadings: "Cette note ne contient aucun titre",
-    emptyHeadings: "Aucun titre correspondant",
-    backToNotes: "Retour aux notes"
+    cardRemove: "Supprimer la référence de note"
   },
   mobileNotebookPicker: {
     title: "Changer de carnet",

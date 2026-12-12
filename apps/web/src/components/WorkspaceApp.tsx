@@ -506,7 +506,7 @@ export const WorkspaceApp = ({
     options?: PluginPanelOpenOptions;
   } | null>(null);
   const pluginNavigationRequestIdRef = useRef(0);
-  const [pluginNavigationRequest, setPluginNavigationRequest] = useState<{ id: number; noteId: string; search?: string; heading?: string | null } | null>(null);
+  const [pluginNavigationRequest, setPluginNavigationRequest] = useState<{ id: number; noteId: string; search: string } | null>(null);
 
   useEffect(() => pluginHost.setPanelAdapter({
     openPanel(pluginId, panelId, options) {
@@ -2713,7 +2713,7 @@ export const WorkspaceApp = ({
     setActivePane("editor");
   }, [clearMemoSelection, clearPendingCreatedMemo, focusDetachedMemo, navigateWorkspaceHome, setSelectedMemoId, setSelectedNotebookId]);
 
-  const handleOpenPluginNote = useCallback((memoId: string, notebookId: string, options?: { search?: string; heading?: string | null }) => {
+  const handleOpenPluginNote = useCallback((memoId: string, notebookId: string, options?: { search?: string }) => {
     focusDetachedMemo(memoId);
     setRequestedPluginPanel(null);
     navigateWorkspaceHome();
@@ -2730,14 +2730,9 @@ export const WorkspaceApp = ({
     pendingQuickSwitcherMemoIdRef.current = memoId;
     setSelectedMemoId(memoId);
     setActivePane("editor");
-    if (options?.search || options?.heading) {
+    if (options?.search) {
       pluginNavigationRequestIdRef.current += 1;
-      setPluginNavigationRequest({
-        id: pluginNavigationRequestIdRef.current,
-        noteId: memoId,
-        ...(options.search ? { search: options.search } : {}),
-        ...(options.heading ? { heading: options.heading } : {}),
-      });
+      setPluginNavigationRequest({ id: pluginNavigationRequestIdRef.current, noteId: memoId, search: options.search });
     } else {
       setPluginNavigationRequest(null);
     }
@@ -2749,9 +2744,9 @@ export const WorkspaceApp = ({
       route.pathname, route.search, memoView, selectedNotebookId, selectedMemoId,
       selectedTag, search, memoFilterMode, activePane, rightView,
     ]),
-    onOpen: (memo, options) => {
+    onOpen: (memo) => {
       cacheMemoDetail(queryClient, memo, "notebook");
-      handleOpenPluginNote(memo.id, memo.notebookId, options?.heading ? { heading: options.heading } : undefined);
+      handleOpenPluginNote(memo.id, memo.notebookId);
     },
     onError: () => setAppNoticeDialog({
       title: t("memoList.openMemo"),
@@ -2955,19 +2950,9 @@ export const WorkspaceApp = ({
         void bridge.sidecarRequest("storage.backup", {});
       }
       if (command.startsWith("open-memo:")) {
-        const payload = command.slice("open-memo:".length);
-        const hashIndex = payload.indexOf("#");
-        const memoId = hashIndex >= 0 ? payload.slice(0, hashIndex) : payload;
-        let heading: string | null = null;
-        if (hashIndex >= 0) {
-          try {
-            heading = decodeURIComponent(payload.slice(hashIndex + 1)).trim() || null;
-          } catch {
-            heading = payload.slice(hashIndex + 1).trim() || null;
-          }
-        }
+        const memoId = command.slice("open-memo:".length);
         if (memoId) {
-          void handleOpenLinkedMemo(memoId, heading ? { heading } : undefined);
+          void handleOpenLinkedMemo(memoId);
         }
       }
     });

@@ -175,17 +175,9 @@ export const NoteWindowApp = ({ memoId }: { memoId: string }) => {
     bridge?.notifyNoteWindowSaved?.();
   }, [bridge, localDataScope, queryClient]);
 
-  const openInMainWindow = useCallback((targetMemoId: string, options?: { heading?: string | null }) => {
-    void bridge?.openMemoInMainWindow?.(targetMemoId, options?.heading ?? undefined);
+  const openInMainWindow = useCallback((targetMemoId: string) => {
+    void bridge?.openMemoInMainWindow?.(targetMemoId);
   }, [bridge]);
-
-  const openCompanionNoteInMainWindow = useCallback((
-    targetMemoId: string,
-    _notebookId: string,
-    options?: { search?: string; heading?: string | null },
-  ) => {
-    openInMainWindow(targetMemoId, options);
-  }, [openInMainWindow]);
 
   const handleDeleted = useCallback(async (deletedMemoId: string) => {
     await repository.deleteMemo(deletedMemoId);
@@ -246,7 +238,7 @@ export const NoteWindowApp = ({ memoId }: { memoId: string }) => {
             bodyFocusToken={tokens.body}
             onSyncRequested={async () => bridge?.notifyNoteWindowSaved?.()}
             onOpenMemo={openInMainWindow}
-            onOpenCompanionNote={openCompanionNoteInMainWindow}
+            onOpenCompanionNote={openInMainWindow}
             onOpenExecutionCenter={noop}
             onBackToList={noop}
             onSaved={handleSaved}

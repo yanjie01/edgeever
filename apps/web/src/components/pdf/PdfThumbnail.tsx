@@ -5,7 +5,6 @@ import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { loadPdfJs } from "./pdfjs-loader";
-import { createPdfDocumentOptions } from "./pdf-wasm-options";
 import { loadPdfDocumentSource } from "./pdf-document-source";
 import {
   calculatePdfThumbnailScale,
@@ -77,7 +76,7 @@ export const PdfThumbnail = memo(({ url, label, byteSize, className }: PdfThumbn
       if (cancelled) return;
       const source = await loadPdfDocumentSource(url);
       if (cancelled) return;
-      loadingTask = pdfjs.getDocument(createPdfDocumentOptions(source));
+      loadingTask = pdfjs.getDocument(source);
       const document = await loadingTask.promise;
       const firstPage = await document.getPage(1);
       if (!cancelled) setPage(firstPage);

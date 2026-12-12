@@ -2864,7 +2864,6 @@ export const ru = {
   pdfViewer: {
     loading: "Загрузка PDF…",
     unavailable: "Этот PDF нельзя просмотреть. Вы всё ещё можете скачать его или открыть во внешней программе.",
-    imageDecodeWarning: "Некоторые встроенные изображения не удалось декодировать (текст остаётся доступным). Скачайте файл или откройте во внешней программе.",
     previewTooLarge: "Просмотр отключён для файлов больше 50 МиБ",
     fullscreenLabel: "Просмотр PDF: {{filename}}",
     zoomIn: "Увеличить",
@@ -3640,14 +3639,6 @@ export const ru = {
     cardOffline: "Офлайн · не удалось проверить ссылку",
     cardRetry: "Проверить снова",
     cardRemove: "Удалить ссылку на заметку",
-    chooseSection: "Выбрать раздел",
-    searchSectionPlaceholder: "Фильтровать заголовки этой заметки",
-    wholeNote: "Вся заметка (начало)",
-    wholeNoteHint: "Открыть с начала",
-    loadingHeadings: "Загрузка заголовков...",
-    noHeadings: "В этой заметке пока нет заголовков",
-    emptyHeadings: "Подходящие заголовки не найдены",
-    backToNotes: "Назад к заметкам",
   },
   mobileNotebookPicker: {
     title: "Сменить блокнот",

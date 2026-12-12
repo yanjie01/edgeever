@@ -2,7 +2,7 @@ import { Extension } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { parseMemoLinkTarget, type MemoLinkTarget } from "@edgeever/shared";
+import { parseMemoLinkHref } from "@edgeever/shared";
 import type {
   NoteLinkInvalidReason,
   NoteLinkResolution,
@@ -33,7 +33,6 @@ export type StandaloneNoteLinkMatch = {
   contentStart: number;
   contentEnd: number;
   memoId: string;
-  heading: string | null;
 };
 
 export type NoteReferenceCardStateSnapshot = {
@@ -45,21 +44,20 @@ export type NoteReferenceCardStateSnapshot = {
   validationEnabled: boolean;
 };
 
-const getMemoLinkTargetFromTextNode = (node: ProseMirrorNode): MemoLinkTarget | null => {
+const getMemoLinkIdFromTextNode = (node: ProseMirrorNode): string | null => {
   if (!node.isText) return null;
   for (const mark of node.marks) {
     if (mark.type.name !== "link") continue;
-    const target = parseMemoLinkTarget(mark.attrs?.href);
-    if (target) return target;
+    const memoId = parseMemoLinkHref(mark.attrs?.href);
+    if (memoId) return memoId;
   }
   return null;
 };
 
 /**
  * Finds paragraphs whose entire non-whitespace content is a single internal
- * note link (`#memo=<id>` or `#memo=<id>&heading=<section>`). Inline mentions
- * inside prose sentences or inside tables/lists are excluded so they remain
- * compact inline pills.
+ * note link (`#memo=<id>`). Inline mentions inside prose sentences or inside
+ * tables/lists are excluded so they remain compact inline pills.
  */
 export const findStandaloneNoteLinkParagraphs = (doc: ProseMirrorNode): StandaloneNoteLinkMatch[] => {
   const matches: StandaloneNoteLinkMatch[] = [];
@@ -75,7 +73,6 @@ export const findStandaloneNoteLinkParagraphs = (doc: ProseMirrorNode): Standalo
     }
 
     let targetMemoId: string | null = null;
-    let targetHeading: string | null = null;
     let valid = true;
 
     node.forEach((child) => {
@@ -88,17 +85,16 @@ export const findStandaloneNoteLinkParagraphs = (doc: ProseMirrorNode): Standalo
       if (text.trim().length === 0) {
         return;
       }
-      const target = getMemoLinkTargetFromTextNode(child);
-      if (!target) {
+      const memoId = getMemoLinkIdFromTextNode(child);
+      if (!memoId) {
         valid = false;
         return;
       }
-      if (targetMemoId && (targetMemoId !== target.memoId || targetHeading !== target.heading)) {
+      if (targetMemoId && targetMemoId !== memoId) {
         valid = false;
         return;
       }
-      targetMemoId = target.memoId;
-      targetHeading = target.heading;
+      targetMemoId = memoId;
     });
 
     if (valid && targetMemoId) {
@@ -108,7 +104,6 @@ export const findStandaloneNoteLinkParagraphs = (doc: ProseMirrorNode): Standalo
         contentStart: pos + 1,
         contentEnd: pos + node.nodeSize - 1,
         memoId: targetMemoId,
-        heading: targetHeading,
       });
     }
 
@@ -183,14 +178,12 @@ export const formatNoteReferenceCardMeta = ({
   memo,
   reason,
   notebookName,
-  heading,
   labels,
 }: {
   status: NoteReferenceCardStatus;
   memo: NoteLinkTargetSummary | null;
   reason: NoteLinkInvalidReason | null;
   notebookName: string | null;
-  heading?: string | null;
   labels: NoteReferenceCardLabels;
 }): string => {
   if (status === "invalid") {
@@ -203,7 +196,6 @@ export const formatNoteReferenceCardMeta = ({
     return labels.loading;
   }
   const parts: string[] = [];
-  if (heading) parts.push(`# ${heading}`);
   if (notebookName) parts.push(notebookName);
   const excerpt = memo?.excerpt?.replace(/\s+/g, " ").trim() ?? "";
   if (excerpt) parts.push(excerpt);
@@ -235,17 +227,15 @@ export const buildNoteReferenceCardDecorations = (
       memo,
       reason,
       notebookName,
-      heading: match.heading,
       labels: snapshot.labels,
     });
-    const widgetKeyPrefix = `${match.memoId}:${match.heading ?? ""}:${status}:${iconKind}:${snapshot.editable ? "e" : "r"}`;
+    const widgetKeyPrefix = `${match.memoId}:${status}:${iconKind}:${snapshot.editable ? "e" : "r"}`;
 
     decorations.push(
       Decoration.node(match.pos, match.pos + match.nodeSize, {
         class: `edgeever-note-card-paragraph edgeever-note-card-${status}`,
         "data-note-card": "true",
         "data-note-card-memo-id": match.memoId,
-        ...(match.heading ? { "data-note-card-heading": match.heading } : {}),
         "data-note-card-status": status,
         ...(reason ? { "data-note-card-reason": reason } : {}),
       }),

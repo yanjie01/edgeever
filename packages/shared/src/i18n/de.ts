@@ -3052,7 +3052,6 @@ export const de = {
   "pdfViewer": {
     "loading": "PDF wird geladen…",
     "unavailable": "Diese PDF kann nicht in der Vorschau angezeigt werden. Sie können sie weiterhin herunterladen oder extern öffnen.",
-    "imageDecodeWarning": "Einige eingebettete Bilder konnten nicht dekodiert werden (Text bleibt lesbar). Laden Sie die Datei herunter oder öffnen Sie sie extern.",
     "previewTooLarge": "Vorschau über 50 MiB deaktiviert",
     "fullscreenLabel": "PDF-Betrachter: {{filename}}",
     "zoomIn": "Vergrößern",
@@ -3826,15 +3825,7 @@ export const de = {
     "cardForbidden": "Kein Zugriff auf die Zielnotiz",
     "cardOffline": "Offline · Link kann derzeit nicht geprüft werden",
     "cardRetry": "Erneut prüfen",
-    "cardRemove": "Notizverweis entfernen",
-    "chooseSection": "Abschnitt wählen",
-    "searchSectionPlaceholder": "Überschriften in dieser Notiz filtern",
-    "wholeNote": "Ganze Notiz (Anfang)",
-    "wholeNoteHint": "Vom Anfang öffnen",
-    "loadingHeadings": "Überschriften werden geladen...",
-    "noHeadings": "Diese Notiz enthält noch keine Überschriften",
-    "emptyHeadings": "Keine passenden Überschriften",
-    "backToNotes": "Zurück zu den Notizen"
+    "cardRemove": "Notizverweis entfernen"
   },
   "mobileNotebookPicker": {
     "title": "Notizbuch wechseln",

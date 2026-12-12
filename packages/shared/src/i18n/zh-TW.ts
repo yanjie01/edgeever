@@ -2865,7 +2865,6 @@ export const zhTW = {
   pdfViewer: {
     loading: "正在載入 PDF…",
     unavailable: "無法預覽此 PDF，你仍可下載或在外部開啟。",
-    imageDecodeWarning: "部分掃描影像未能解碼（文字層仍可正常瀏覽），請下載或使用外部應用程式開啟。",
     previewTooLarge: "超過 50 MiB，不自動預覽",
     fullscreenLabel: "PDF 檢視器：{{filename}}",
     zoomIn: "放大",
@@ -3639,14 +3638,6 @@ export const zhTW = {
     cardOffline: "離線狀態，暫時無法驗證連結",
     cardRetry: "重新驗證",
     cardRemove: "移除筆記引用",
-    chooseSection: "選擇章節",
-    searchSectionPlaceholder: "篩選目前筆記的標題章節",
-    wholeNote: "整篇筆記（頂部）",
-    wholeNoteHint: "跳轉至文章頂部",
-    loadingHeadings: "正在載入章節...",
-    noHeadings: "此筆記暫無標題章節",
-    emptyHeadings: "沒有符合的標題章節",
-    backToNotes: "返回筆記列表",
   },
   mobileNotebookPicker: {
     title: "切換筆記本",

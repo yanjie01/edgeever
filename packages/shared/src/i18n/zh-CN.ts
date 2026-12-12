@@ -2865,7 +2865,6 @@ export const zhCN = {
   pdfViewer: {
     loading: "正在加载 PDF…",
     unavailable: "无法预览此 PDF，你仍可下载或在外部打开。",
-    imageDecodeWarning: "部分扫描图像未能解码（文字层仍可正常浏览），请下载或使用外部应用打开。",
     previewTooLarge: "超过 50 MiB，不自动预览",
     fullscreenLabel: "PDF 查看器：{{filename}}",
     zoomIn: "放大",
@@ -3639,14 +3638,6 @@ export const zhCN = {
     cardOffline: "离线状态，暂无法校验链接",
     cardRetry: "重新校验",
     cardRemove: "移除笔记引用",
-    chooseSection: "选择章节",
-    searchSectionPlaceholder: "筛选当前笔记的标题章节",
-    wholeNote: "整篇笔记（顶部）",
-    wholeNoteHint: "跳转到文章顶部",
-    loadingHeadings: "正在加载章节...",
-    noHeadings: "该笔记暂无标题章节",
-    emptyHeadings: "没有匹配的标题章节",
-    backToNotes: "返回笔记列表",
   },
   mobileNotebookPicker: {
     title: "切换笔记本",

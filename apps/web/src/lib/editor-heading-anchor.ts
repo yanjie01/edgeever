@@ -95,32 +95,12 @@ export const scrollViewToHeading = (view: EditorView, pos: number) => {
       const selection = TextSelection.near(view.state.doc.resolve(target));
       // Place the caret first. A selection update cancels an in-flight smooth scroll.
       view.dispatch(view.state.tr.setSelection(selection).scrollIntoView());
-      if (view.editable) {
-        view.focus();
-      }
+      view.focus();
     }
   } catch {
     // The heading can still scroll into view when the caret cannot move.
   }
-  const prefersReducedMotion = typeof window !== "undefined"
-    && typeof window.matchMedia === "function"
-    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  element?.scrollIntoView({ behavior: prefersReducedMotion ? "instant" : "smooth", block: "start" });
-};
-
-/**
- * Scroll a ProseMirror editor view to a heading matching `fragment`.
- * Returns false when no matching heading exists so callers can degrade smoothly.
- */
-export const scrollEditorToHeadingAnchor = (
-  view: EditorView | null | undefined,
-  fragment: string | null | undefined,
-): boolean => {
-  if (!view || !fragment?.trim()) return false;
-  const match = findHeadingAnchor(collectHeadingAnchors(view.state.doc), fragment);
-  if (!match) return false;
-  scrollViewToHeading(view, match.pos);
-  return true;
+  element?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
 /**

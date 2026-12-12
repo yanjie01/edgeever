@@ -1,9 +1,9 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef } from "react";
 import { Extension, type Editor, type Range } from "@tiptap/core";
 import { ReactRenderer } from "@tiptap/react";
 import { PluginKey } from "@tiptap/pm/state";
 import Suggestion, { type SuggestionProps } from "@tiptap/suggestion";
-import { ChevronRight, Link2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { createMemoLinkHref, getMemoDisplayTitleWithCreatedAt, type MemoSummary } from "@edgeever/shared";
 import {
   Command,
@@ -13,22 +13,9 @@ import {
   CommandList,
   COMMAND_ITEM_STRONG_SELECTED_CLASS_NAME,
 } from "@/components/ui/command";
-import {
-  useCommandSuggestionMenu,
-  type CommandSuggestionMenuHandle,
-} from "./command-menu-scroll";
-import {
-  formatNoteHeadingLinkText,
-  NoteLinkHeadingList,
-  splitNoteLinkQuery,
-  useHeadingOptionMenu,
-  useTargetMemoHeadingsLoader,
-  type HeadingOptionItem,
-  type LoadTargetMemoHeadings,
-  type NoteLinkHeadingLabels,
-} from "./note-link-headings";
+import { useCommandSuggestionMenu, type CommandSuggestionMenuHandle } from "./command-menu-scroll";
 
-export type NoteLinkSuggestionLabels = NoteLinkHeadingLabels & {
+export type NoteLinkSuggestionLabels = {
   menu: string;
   empty: string;
   close: string;
@@ -36,13 +23,8 @@ export type NoteLinkSuggestionLabels = NoteLinkHeadingLabels & {
   locale: string;
 };
 
-export type NoteLinkSuggestionSelection = MemoSummary & {
-  __headingAnchor?: string | null;
-};
-
-type NoteLinkSuggestionProps = SuggestionProps<MemoSummary, NoteLinkSuggestionSelection> & {
+type NoteLinkSuggestionProps = SuggestionProps<MemoSummary, MemoSummary> & {
   labels: NoteLinkSuggestionLabels;
-  onLoadHeadings?: LoadTargetMemoHeadings;
 };
 
 export type NoteLinkSuggestionHandle = CommandSuggestionMenuHandle;
@@ -53,148 +35,22 @@ export const filterNoteLinkSuggestions = (items: MemoSummary[], currentMemoId: s
   items.filter((memo) => memo.id !== currentMemoId && !memo.isDeleted);
 
 export const NoteLinkSuggestion = forwardRef<NoteLinkSuggestionHandle, NoteLinkSuggestionProps>(
-  ({ command, editor, items, labels, onLoadHeadings, query = "" }, ref) => {
-    const [headingMemo, setHeadingMemo] = useState<MemoSummary | null>(null);
-    const [headingMode, setHeadingMode] = useState<"inline" | "input">("input");
-    const [headingFilter, setHeadingFilter] = useState("");
-    const suppressRowSelectRef = useRef(false);
-    const prevHasDelimiterRef = useRef(false);
-    const noteMenuRef = useRef<CommandSuggestionMenuHandle | null>(null);
-
-    const { headingQuery, hasHeadingDelimiter } = splitNoteLinkQuery(query);
-    const chooseSectionLabel = labels.chooseSection ?? "Choose section";
-
-    const noteMenu = useCommandSuggestionMenu({
+  ({ command, items, labels }, ref) => {
+    const { listRef, selectedItem, handleValueChange } = useCommandSuggestionMenu({
       items,
-      command: (item) => command(item),
-      ref: noteMenuRef,
+      command,
+      ref,
     });
-
-    const enterHeadingStep = useCallback((memo: MemoSummary, mode: "inline" | "input") => {
-      setHeadingMemo(memo);
-      setHeadingMode(mode);
-      setHeadingFilter("");
-    }, []);
-
-    const exitHeadingStep = useCallback((restoreFocus = false) => {
-      setHeadingMemo(null);
-      setHeadingFilter("");
-      if (restoreFocus) {
-        editor?.commands.focus();
-      }
-    }, [editor]);
-
-    useEffect(() => {
-      const justTypedDelimiter = hasHeadingDelimiter && !prevHasDelimiterRef.current;
-      prevHasDelimiterRef.current = hasHeadingDelimiter;
-      if (justTypedDelimiter && !headingMemo && onLoadHeadings && noteMenu.selectedItem) {
-        enterHeadingStep(noteMenu.selectedItem, "inline");
-        return;
-      }
-      if (!hasHeadingDelimiter && headingMemo && headingMode === "inline") {
-        setHeadingMemo(null);
-      }
-    }, [enterHeadingStep, hasHeadingDelimiter, headingMemo, headingMode, noteMenu.selectedItem, onLoadHeadings]);
-
-    const headingsState = useTargetMemoHeadingsLoader(headingMemo, onLoadHeadings);
-    const activeHeadingFilter = headingMode === "inline" ? headingQuery : headingFilter;
-
-    const selectHeadingOption = useCallback((option: HeadingOptionItem) => {
-      if (!headingMemo) return;
-      if (option.heading) {
-        command({ ...headingMemo, __headingAnchor: option.heading });
-      } else {
-        command(headingMemo);
-      }
-    }, [command, headingMemo]);
-
-    const headingMenu = useHeadingOptionMenu({
-      memo: headingMemo,
-      headings: headingsState.headings,
-      filterQuery: activeHeadingFilter,
-      loading: headingsState.loading,
-      onSelect: selectHeadingOption,
-    });
-
-    const handleHeadingStepKey = useCallback((event: Pick<KeyboardEvent, "key">) => {
-      if (!headingMemo) return false;
-      if (event.key === "Escape") {
-        exitHeadingStep(headingMode === "input");
-        return true;
-      }
-      if (event.key === "ArrowLeft" && headingMode === "inline" && !headingQuery) {
-        exitHeadingStep(false);
-        return true;
-      }
-      return headingMenu.handleNavigationKey(event);
-    }, [exitHeadingStep, headingMemo, headingMenu, headingMode, headingQuery]);
-
-    useImperativeHandle(ref, () => ({
-      onKeyDown: (props) => {
-        const { event } = props;
-        if (headingMemo) {
-          return handleHeadingStepKey(event);
-        }
-        if ((event.key === "ArrowRight" || event.key === "Tab") && onLoadHeadings && noteMenu.selectedItem) {
-          enterHeadingStep(noteMenu.selectedItem, "input");
-          return true;
-        }
-        if (event.key === "Enter" && hasHeadingDelimiter && onLoadHeadings && noteMenu.selectedItem) {
-          enterHeadingStep(noteMenu.selectedItem, "inline");
-          return true;
-        }
-        return noteMenuRef.current?.onKeyDown(props) ?? false;
-      },
-    }), [enterHeadingStep, handleHeadingStepKey, hasHeadingDelimiter, headingMemo, noteMenu.selectedItem, onLoadHeadings]);
-
-    if (headingMemo) {
-      const memoTitle = getMemoDisplayTitleWithCreatedAt(
-        headingMemo.title,
-        headingMemo.createdAt,
-        labels.untitled,
-        labels.locale,
-      );
-      return (
-        <div className="w-[min(28rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 bg-popover shadow-2xl ring-1 ring-slate-950/5">
-          <NoteLinkHeadingList
-            memoTitle={memoTitle}
-            options={headingMenu.options}
-            selectedId={headingMenu.selectedOption?.id}
-            loading={headingsState.loading}
-            error={headingsState.error}
-            hasAnyHeadings={headingsState.headings.length > 0}
-            filterValue={activeHeadingFilter}
-            showFilterInput={headingMode === "input"}
-            labels={labels}
-            listRef={headingMenu.listRef}
-            onFilterChange={setHeadingFilter}
-            onFilterKeyDown={(event) => {
-              if (handleHeadingStepKey(event)) {
-                event.preventDefault();
-                event.stopPropagation();
-              }
-            }}
-            onValueChange={headingMenu.handleValueChange}
-            onBack={() => exitHeadingStep(headingMode === "input")}
-            onSelect={selectHeadingOption}
-          />
-          <div className="flex items-center justify-between border-t border-slate-100 px-3 py-2 text-xs text-slate-400">
-            <span>↑↓ · Enter</span>
-            <span>{labels.backToNotes ?? "Back"} · Esc</span>
-          </div>
-        </div>
-      );
-    }
 
     return (
       <Command
         aria-label={labels.menu}
         className="w-[min(28rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 shadow-2xl ring-1 ring-slate-950/5"
         shouldFilter={false}
-        value={noteMenu.selectedItem?.id}
-        onValueChange={noteMenu.handleValueChange}
+        value={selectedItem?.id}
+        onValueChange={handleValueChange}
       >
-        <CommandList ref={noteMenu.listRef} className="max-h-[min(22rem,55dvh)] p-1.5">
+        <CommandList ref={listRef} className="max-h-[min(22rem,55dvh)] p-1.5">
           <CommandEmpty>{labels.empty}</CommandEmpty>
           <CommandGroup>
             {items.map((item) => (
@@ -203,47 +59,17 @@ export const NoteLinkSuggestion = forwardRef<NoteLinkSuggestionHandle, NoteLinkS
                 value={item.id}
                 className={COMMAND_ITEM_STRONG_SELECTED_CLASS_NAME}
                 onMouseDown={(event) => event.preventDefault()}
-                onSelect={() => {
-                  if (suppressRowSelectRef.current) {
-                    suppressRowSelectRef.current = false;
-                    return;
-                  }
-                  if (hasHeadingDelimiter && onLoadHeadings) {
-                    enterHeadingStep(item, "inline");
-                    return;
-                  }
-                  command(item);
-                }}
+                onSelect={() => command(item)}
               >
                 <Link2 className="h-4 w-4 shrink-0 text-slate-600" />
                 <span className="min-w-0 flex-1 truncate">{getMemoDisplayTitleWithCreatedAt(item.title, item.createdAt, labels.untitled, labels.locale)}</span>
-                <span className="max-w-36 truncate text-xs text-slate-400">{item.excerpt}</span>
-                {onLoadHeadings ? (
-                  <button
-                    type="button"
-                    aria-label={chooseSectionLabel}
-                    className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700"
-                    onMouseDown={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      suppressRowSelectRef.current = true;
-                    }}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      suppressRowSelectRef.current = false;
-                      enterHeadingStep(item, "input");
-                    }}
-                  >
-                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                ) : null}
+                <span className="max-w-40 truncate text-xs text-slate-400">{item.excerpt}</span>
               </CommandItem>
             ))}
           </CommandGroup>
         </CommandList>
         <div className="flex items-center justify-between border-t border-slate-100 px-3 py-2 text-xs text-slate-400">
-          <span>↑↓ · Enter{onLoadHeadings ? ` · # / → ${chooseSectionLabel}` : ""}</span>
+          <span>↑↓ · Enter</span>
           <span>{labels.close} · Esc</span>
         </div>
       </Command>
@@ -255,27 +81,24 @@ NoteLinkSuggestion.displayName = "NoteLinkSuggestion";
 export const insertSuggestedNoteLink = ({
   editor,
   item,
-  heading = null,
   labels,
   range,
 }: {
   editor: Editor;
   item: MemoSummary;
-  heading?: string | null;
   labels: NoteLinkSuggestionLabels;
   range: Range;
 }) => {
-  const noteTitle = item.title || labels.untitled;
   editor
     .chain()
     .focus()
     .deleteRange(range)
     .insertContent({
       type: "text",
-      text: formatNoteHeadingLinkText(noteTitle, heading),
+      text: item.title || labels.untitled,
       marks: [{
         type: "link",
-        attrs: { href: createMemoLinkHref(item.id, heading), class: "edgeever-note-link" },
+        attrs: { href: createMemoLinkHref(item.id), class: "edgeever-note-link" },
       }],
     })
     .run();
@@ -286,17 +109,15 @@ export const createNoteLinkSuggestionExtension = ({
   getLabels,
   searchMemos,
   validateTarget,
-  loadTargetHeadings,
 }: {
   getCurrentMemoId: () => string | null;
   getLabels: () => NoteLinkSuggestionLabels;
   searchMemos: (query: string) => Promise<MemoSummary[]>;
   validateTarget?: (item: MemoSummary) => Promise<boolean>;
-  loadTargetHeadings?: LoadTargetMemoHeadings;
 }) => Extension.create({
   name: "edgeeverNoteLinkSuggestion",
   addProseMirrorPlugins() {
-    return [Suggestion<MemoSummary, NoteLinkSuggestionSelection>({
+    return [Suggestion<MemoSummary, MemoSummary>({
       editor: this.editor,
       pluginKey: noteLinkSuggestionPluginKey,
       char: "@",
@@ -317,17 +138,14 @@ export const createNoteLinkSuggestionExtension = ({
       },
       items: async ({ query }) => {
         const currentMemoId = getCurrentMemoId();
-        const { noteQuery } = splitNoteLinkQuery(query);
-        const memos = await searchMemos(noteQuery);
+        const memos = await searchMemos(query);
         return filterNoteLinkSuggestions(memos, currentMemoId);
       },
       command: ({ editor, range, props }) => {
-        const heading = props.__headingAnchor ?? null;
         if (!validateTarget) {
           insertSuggestedNoteLink({
             editor,
             item: props,
-            heading,
             labels: getLabels(),
             range,
           });
@@ -342,7 +160,6 @@ export const createNoteLinkSuggestionExtension = ({
           insertSuggestedNoteLink({
             editor,
             item: props,
-            heading,
             labels: getLabels(),
             range,
           });
@@ -355,11 +172,11 @@ export const createNoteLinkSuggestionExtension = ({
           onStart: (props) => {
             renderer = new ReactRenderer(NoteLinkSuggestion, {
               editor: props.editor,
-              props: { ...props, labels: getLabels(), onLoadHeadings: loadTargetHeadings },
+              props: { ...props, labels: getLabels() },
             });
             unmount = props.mount(renderer.element);
           },
-          onUpdate: (props) => renderer?.updateProps({ ...props, labels: getLabels(), onLoadHeadings: loadTargetHeadings }),
+          onUpdate: (props) => renderer?.updateProps({ ...props, labels: getLabels() }),
           onKeyDown: (props) => renderer?.ref?.onKeyDown(props) ?? false,
           onExit: () => {
             unmount?.();

@@ -3052,7 +3052,6 @@ export const es = {
   "pdfViewer": {
     "loading": "Cargando PDF…",
     "unavailable": "Este PDF no se puede previsualizar. Aún puedes descargarlo o abrirlo externamente.",
-    "imageDecodeWarning": "No se pudieron decodificar algunas imágenes incrustadas (el texto sigue siendo legible). Descárgalo o ábrelo externamente.",
     "previewTooLarge": "Vista previa desactivada para más de 50 MiB",
     "fullscreenLabel": "Visor de PDF: {{filename}}",
     "zoomIn": "Acercar",
@@ -3826,15 +3825,7 @@ export const es = {
     "cardForbidden": "No tienes permiso para acceder a la nota de destino",
     "cardOffline": "Sin conexión · no se puede verificar el enlace",
     "cardRetry": "Reintentar comprobación",
-    "cardRemove": "Eliminar referencia de nota",
-    "chooseSection": "Elegir sección",
-    "searchSectionPlaceholder": "Filtrar encabezados de esta nota",
-    "wholeNote": "Nota completa (inicio)",
-    "wholeNoteHint": "Abrir desde el principio",
-    "loadingHeadings": "Cargando encabezados...",
-    "noHeadings": "Esta nota aún no tiene encabezados",
-    "emptyHeadings": "No hay encabezados coincidentes",
-    "backToNotes": "Volver a las notas"
+    "cardRemove": "Eliminar referencia de nota"
   },
   "mobileNotebookPicker": {
     "title": "Cambiar de libreta",

@@ -2853,7 +2853,6 @@ export const pl = {
   pdfViewer: {
     loading: "Wczytywanie PDF…",
     unavailable: "Nie można wyświetlić podglądu tego pliku PDF. Nadal możesz go pobrać lub otworzyć w innej aplikacji.",
-    imageDecodeWarning: "Nie udało się zdekodować części osadzonych obrazów (warstwa tekstu pozostaje czytelna). Pobierz plik lub otwórz go zewnętrznie.",
     previewTooLarge: "Podgląd wyłączony powyżej 50 MiB",
     fullscreenLabel: "Przeglądarka PDF: {{filename}}",
     zoomIn: "Powiększ",
@@ -3629,14 +3628,6 @@ export const pl = {
     cardOffline: "Tryb offline · nie można zweryfikować linku",
     cardRetry: "Sprawdź ponownie",
     cardRemove: "Usuń odnośnik do notatki",
-    chooseSection: "Wybierz sekcję",
-    searchSectionPlaceholder: "Filtruj nagłówki w tej notatce",
-    wholeNote: "Cała notatka (początek)",
-    wholeNoteHint: "Otwórz od początku",
-    loadingHeadings: "Ładowanie nagłówków...",
-    noHeadings: "Ta notatka nie ma jeszcze nagłówków",
-    emptyHeadings: "Brak pasujących nagłówków",
-    backToNotes: "Wróć do notatek",
   },
   mobileNotebookPicker: {
     title: "Przełącz notatnik",

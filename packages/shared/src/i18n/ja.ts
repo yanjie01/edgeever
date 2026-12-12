@@ -2853,7 +2853,6 @@ export const ja = {
   pdfViewer: {
     loading: "PDF を読み込み中…",
     unavailable: "この PDF はプレビューできません。ダウンロードするか、外部で開くことはできます。",
-    imageDecodeWarning: "一部の埋め込み画像をデコードできませんでした（テキストは閲覧できます）。ダウンロードまたは外部アプリで開いてください。",
     previewTooLarge: "50 MiB 超のためプレビューしません",
     fullscreenLabel: "PDF ビューア：{{filename}}",
     zoomIn: "拡大",
@@ -3629,14 +3628,6 @@ export const ja = {
     cardOffline: "オフラインのためリンクを確認できません",
     cardRetry: "再確認",
     cardRemove: "ノート参照を削除",
-    chooseSection: "見出しを選択",
-    searchSectionPlaceholder: "このノートの見出しを絞り込む",
-    wholeNote: "ノート全体（先頭）",
-    wholeNoteHint: "ノートの先頭を開く",
-    loadingHeadings: "見出しを読み込み中...",
-    noHeadings: "このノートにはまだ見出しがありません",
-    emptyHeadings: "一致する見出しがありません",
-    backToNotes: "ノート一覧へ戻る",
   },
   mobileNotebookPicker: {
     title: "ノートブックを切り替え",

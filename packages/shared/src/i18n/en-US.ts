@@ -2846,7 +2846,6 @@ export const enUS = {
   pdfViewer: {
     loading: "Loading PDF…",
     unavailable: "This PDF cannot be previewed. You can still download it or open it externally.",
-    imageDecodeWarning: "Some embedded images couldn’t be decoded (text remains readable). Download or open externally to view them.",
     previewTooLarge: "Preview disabled over 50 MiB",
     fullscreenLabel: "PDF viewer: {{filename}}",
     zoomIn: "Zoom in",
@@ -3622,14 +3621,6 @@ export const enUS = {
     cardOffline: "Offline · unable to verify note link",
     cardRetry: "Retry check",
     cardRemove: "Remove note reference",
-    chooseSection: "Choose section",
-    searchSectionPlaceholder: "Filter headings in this note",
-    wholeNote: "Whole note (top)",
-    wholeNoteHint: "Open from the beginning",
-    loadingHeadings: "Loading headings...",
-    noHeadings: "No headings in this note yet",
-    emptyHeadings: "No matching headings",
-    backToNotes: "Back to notes",
   },
   mobileNotebookPicker: {
     title: "Switch notebook",
